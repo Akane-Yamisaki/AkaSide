@@ -3,6 +3,7 @@ import config
 from scenes.BaseScene import Scene
 from scenes.pixelate_Location import pixelate_image
 from engine.notify import NotificationManager
+from engine.player import Player
 
 class BedRoom(Scene):
     def __init__(self, manager):
@@ -23,7 +24,7 @@ class BedRoom(Scene):
             self.bg = pygame.Surface((self.SCREEN_W, self.SCREEN_H))
             self.bg.fill((40, 20, 20))
 
-        shkaf = pygame.Rect(int(self.SCREEN_W * 0.258), int(self.SCREEN_H * 0.18), int(self.SCREEN_W * 0.165), int(self.SCREEN_H * 0.15))
+        shkaf = pygame.Rect(int(self.SCREEN_W * 0.258), int(self.SCREEN_H * 0.18), int(self.SCREEN_W * 0.165), int(self.SCREEN_H * 0.17))
         stol = pygame.Rect(int(self.SCREEN_W * 0.17), int(self.SCREEN_H * 0.70), int(self.SCREEN_W * 0.23), int(self.SCREEN_H * 0.18))
         krovat = pygame.Rect(int(self.SCREEN_W * 0.52), int(self.SCREEN_H * 0.35), int(self.SCREEN_W * 0.27), int(self.SCREEN_H * 0.35))
         
@@ -34,14 +35,10 @@ class BedRoom(Scene):
 
         self.obstacles = [верхняя_стена, нижняя_стена, левая_стена, правая_стена, shkaf, stol, krovat]
 
-        p_x, p_y = int(self.SCREEN_W * 0.48), int(self.SCREEN_H * 0.55)
-        p_w = int(self.SCREEN_W * 0.035)
-        p_h = int(self.SCREEN_H * 0.06)
-        self.player_rect = pygame.Rect(p_x, p_y, p_w, p_h)
-        self.player_speed = int(self.SCREEN_H * 0.005) + 1
+        self.player = Player(self.SCREEN_W, self.SCREEN_H)
 
         if config.player_x > 0 or config.player_y > 0:
-            self.player_rect.center = (config.player_x, config.player_y)
+            self.player.reload_from_config()
 
         # --- ХИТБОКС ДВЕРИ (Слева по центру стены + 1% внутрь комнаты) ---
         # Считаем координату X левой стены (SCREEN_W * 0.14) + добавляем 1% ширины (SCREEN_W * 0.01)
@@ -56,14 +53,12 @@ class BedRoom(Scene):
         self.manager.play_music('sound/Akane-House.mp3')
 
     def reload_coordinates(self):
-        self.player_rect.center = config.player_x, config.player_y
+        self.player.reload_from_config()
 
     def interact_with_object(self):
         if self.active_interaction == "Дверь":
-            print("Логика: Игрок выходит из комнаты!")
-            # Здесь в будущем будет переключение на коридор или улицу:
-            # self.manager.scene = "Corridor_pixel"
-            
+            self.manager.scene = "Corridor"
+            self.manager.game_state = "Corridor"
         elif self.active_interaction == "Кровать":
             if not config.can_sleep: return
             self.Transition = True
@@ -81,32 +76,15 @@ class BedRoom(Scene):
                 self.manager.scene = "Saves"
 
     def get_player_coord(self):
-        config.player_x, config.player_y = self.player_rect.center
+        self.player.sync_to_config()
 
     def update(self):
         super().update()
-        
-        keys = pygame.key.get_pressed()
-        move_x, move_y = 0, 0
-        
-        if keys[pygame.K_a]: move_x = -self.player_speed
-        if keys[pygame.K_d]: move_x = self.player_speed
-        if keys[pygame.K_w]: move_y = -self.player_speed
-        if keys[pygame.K_s]: move_y = self.player_speed
-
-        # 4. Твой рабочий блок коллизий (математика движения)
-        if move_x != 0:
-            self.player_rect.x += int(move_x)
-            for obs in self.obstacles:
-                if self.player_rect.colliderect(obs): self.player_rect.x -= int(move_x); break
-        
-        if move_y != 0:
-            self.player_rect.y += int(move_y)
-            for obs in self.obstacles:
-                if self.player_rect.colliderect(obs): self.player_rect.y -= int(move_y); break
+        if not self.Transition:
+            self.player.move(self.obstacles)
 
         self.active_interaction = None
-        check_zone = self.player_rect.inflate(80, 80)
+        check_zone = self.player.rect.inflate(80, 80)
         if check_zone.colliderect(self.door_rect):
             self.active_interaction = "Дверь"
         elif check_zone.colliderect(self.obstacles[-1]):
@@ -120,9 +98,6 @@ class BedRoom(Scene):
             print(config.inventory)
 
             self.active_interaction = "Шкаф"
-
-    def get_pos(self):
-        config.player_x, config.player_y = int(self.player_rect.center)
 
     def draw(self):
 
@@ -141,14 +116,14 @@ class BedRoom(Scene):
 
         # 1. ВСЕГДА сначала рисуем саму сцену (фон, игрока и интерфейс)
         self.screen.blit(self.bg, (0, 0))
-        pygame.draw.rect(self.screen, (0, 255, 255), self.player_rect)
+        self.player.draw(self.screen)
 
         if self.active_interaction and not self.Transition:
             hint_text = f"[E] Взаимодействовать: {self.active_interaction}"
             hint_surf = self.font.render(hint_text, True, (255, 255, 255))
             self.screen.blit(hint_surf, (self.SCREEN_W // 2 - hint_surf.get_width() // 2, int(self.SCREEN_H * 0.75)))
 
-        self.notifier.draw(self.screen, pos=(self.player_rect.centerx - 60, self.player_rect.top - 30))
+        self.notifier.draw(self.screen, pos=(self.player.rect.centerx - 60, self.player.rect.top - 30))
         self.draw_balance()
 
         # 2. ПОВЕРХ уже нарисованной сцены накладываем плавное затемнение и свап дня
