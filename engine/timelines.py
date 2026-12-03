@@ -1,4 +1,5 @@
-import json, config, os
+import json, config, os, hashlib, time
+from engine.notify import send_win_toast as notify
 
 def save_data(slot, manager):
     data = {
@@ -51,6 +52,11 @@ def load_data(slot, manager):
                 data = json.load(f)
     except json.JSONDecodeError:
         return
+
+    if os.path.isfile(save_path):
+        saved_sig = data.get("signature", "")
+        if saved_sig != make_signature(data):
+            return
     
     if os.path.isfile(save_path):
         with open(save_path, "r", encoding="utf-8") as f:
