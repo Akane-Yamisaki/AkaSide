@@ -5,7 +5,7 @@ from dialogue.Dialogue_manager import DialogueManager
 from engine.load_character_module import load_and_scale_character
 from scenes.BaseScene import Scene
 
-class HouseScene(Scene):
+class Akane_room(Scene):
     def __init__(self, manager):
         super().__init__(manager)
 
