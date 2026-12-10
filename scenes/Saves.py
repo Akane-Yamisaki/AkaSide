@@ -1,5 +1,6 @@
 import pygame
 from engine import timelines as tl
+from engine.notify import MusicBanner
 from scenes.BaseScene import Scene
 
 class Saves(Scene):
@@ -31,6 +32,9 @@ class Saves(Scene):
         self.button_surf = pygame.Surface((self.SCREEN_W * 0.08, self.SCREEN_H * 0.05), pygame.SRCALPHA)
 
         self.save_x = int(self.saves_x + self.SCREEN_W * 0.15)
+
+        self.music_banner = MusicBanner(self.SCREEN_W, self.SCREEN_H, self.font)
+        self.music_banner.show("Toby fox: 41 - Chill")
 
     def load_background(self):
         try:
@@ -87,9 +91,11 @@ class Saves(Scene):
 
     def update(self):
         super().update()
+        self.music_banner.update(1 / 60)
 
     def draw(self):
         self.screen.blit(self.bg, (0, 0))
+        self.music_banner.draw(screen=self.bg)
         mouse_pos = pygame.mouse.get_pos()
 
         self.circle_surface.fill((0, 0, 0, 0)) 
