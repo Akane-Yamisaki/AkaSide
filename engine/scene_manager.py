@@ -1,9 +1,11 @@
 import pygame
-from scenes.Akane_Bedroom_Day1 import HouseScene
+from scenes.intro import Intro
 from scenes.Akane_Bedroom import BedRoom
 from scenes.menu import Menu
 from scenes.Saves import Saves
 from scenes.gallery import Gallery
+from scenes.corridor import Corridor
+from scenes.Living_room import Living_room
 
 class SceneManager:
     def __init__(self, screen, SCREEN_W, SCREEN_H):
@@ -18,9 +20,11 @@ class SceneManager:
         self.scenes = {
             'menu': (Menu, True),
             'Saves': (Saves, False),
-            'Bedroom_Day1': (HouseScene, True),
-            'Bedroom_pixel': (BedRoom, True),
-            'Gallery': (Gallery, False)
+            'Intro': (Intro, False),
+            'Akane_Bedroom': (BedRoom, True),
+            'Corridor': (Corridor, True),
+            'Gallery': (Gallery, False),
+            'Living_room': (Living_room, True)
         }
 
         self.blacklist = ['menu', 'Saves', 'Gallery']
@@ -39,7 +43,7 @@ class SceneManager:
         self.__current_scene = self.load_scene("menu")
         if hasattr(self.__current_scene, "on_enter"):
             self.__current_scene.on_enter()
-            print('music started for scene: ', self.__current_scene)
+            # print('music started for scene: ', self.__current_scene)
 
     def play_music(self, track_path, target_volume=0.65):
         self.target_volume = target_volume
