@@ -5,7 +5,6 @@ import pygame
 from engine.scene_manager import SceneManager
 
 def resource_path(relative_path):
-    """Возвращает путь к ресурсу для обычного запуска и PyInstaller."""
     base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base_path, relative_path)
 
