@@ -5,7 +5,7 @@ from dialogue.Dialogue_manager import DialogueManager
 from engine.load_character_module import load_and_scale_character
 from scenes.BaseScene import Scene
 
-class Akane_room(Scene):
+class Intro(Scene):
     def __init__(self, manager):
         super().__init__(manager)
 
@@ -26,6 +26,7 @@ class Akane_room(Scene):
 
         self.dialogue_sys = DialogueManager(self.screen, self.font)
         self.dialogue_sys.load_dialogue("dialogue/Dialogues/intro.json")
+        self.manager.play_music('sound/Akane-House.mp3')
         config.new_game = True
 
     def handle_events(self, event):
@@ -79,7 +80,7 @@ class Akane_room(Scene):
             elif trigger == "TRIGGER_END_DIALOGUE" or trigger == "END_DIALOGUE":
                 print("Интро завершено! Включаем режим исследования.")
                 self.manager.game_state = "exploration"
-                self.manager.scene = "Bedroom_pixel"
+                self.manager.scene = "Akane_Bedroom"
                 return
 
     def _confirm_name(self):
