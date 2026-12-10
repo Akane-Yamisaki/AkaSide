@@ -10,9 +10,9 @@ a = Analysis(
         ('engine', 'engine'),
         ('battle', 'battle'),
         ('dialogue', 'dialogue'),
-        ('interaction', 'interaction'),
         ('DLC', 'DLC'),
         ('sound', 'sound'),
+        ('Script_inject_XD_0x10', 'Script_inject_XD_0x10'), # nothing here fr - Urakane
         ('config.py', '.')
     ],
     hiddenimports=[],
