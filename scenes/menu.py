@@ -44,8 +44,19 @@ class Menu(Scene):
         match self.choose:
             case 1:
                 if config.new_game == True: return
-                self.manager.scene = "Bedroom_Day1"
+                self.manager.scene = "Intro"
                 self.manager.game_state = "dialogue"
+                config.money = 0
+                config.trust_level = 0
+                config.current_day = 1
+                config.akane_x, config.akane_y = 0, 0
+                config.is_hungry = True
+                config.is_onScreen = False
+                config.akane_scene = 'Living_room'
+                config.inventory = {'Items': [], 'Food': [], 'Gifts': []}
+                config.player_x, config.player_y = self.SCREEN_W * 0.48, self.SCREEN_H * 0.55
+                config.can_sleep = False
+                config.prev_location = 'Menu'
             case 2:
                 self.manager.scene = "Saves"
                 self.manager.game_state = "saves"
@@ -58,7 +69,7 @@ class Menu(Scene):
             case 5:
                 pygame.quit()
                 sys.exit()
-
+                
     def on_enter(self):
         self.manager.play_music('sound/Akane-menu.mp3')
 
