@@ -1,7 +1,8 @@
 import math
 import pygame
+import config
 from scenes.BaseScene import Scene
-from engine.load_character_module import load_and_scale_character as lasc
+from engine.timelines import has_high_trust_save
 
 class Gallery(Scene):
     def __init__(self, manager):
@@ -21,8 +22,15 @@ class Gallery(Scene):
         path = "assets/Images/gallery/"
 
         art_files = [
-            # jpg files
+            "Akane_maid.jpg",
+            "Akane_sleeping.jpg",
+            "beach.jpg",
+            "sit_with_drink.jpg",
+            "Akane_swimsuit.jpg",
         ]
+
+        if config.trust_level > 80 or has_high_trust_save(80):
+            art_files.append("❤️.jpg")
 
         self.arts = []
         for filename in art_files:
