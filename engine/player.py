@@ -21,6 +21,21 @@ class Player:
     def reload_from_config(self):
         self.rect.center = (config.player_x, config.player_y)
 
+    def check_collision(self, obstacles):
+        player_mask = None
+        for obs in obstacles:
+            # Для обычных прямоугольников
+            if isinstance(obs, pygame.Rect):
+                if self.rect.colliderect(obs):
+                    return True
+            # Для маски наклонных полигонов
+            elif isinstance(obs, pygame.mask.Mask):
+                if player_mask is None:
+                    player_mask = pygame.mask.Mask(self.rect.size, fill=True)
+                if obs.overlap(player_mask, self.rect.topleft):
+                    return True
+        return False
+
     def move(self, obstacles):
         keys = pygame.key.get_pressed()
         move_x, move_y = 0, 0
@@ -32,17 +47,13 @@ class Player:
 
         if move_x != 0:
             self.rect.x += int(move_x)
-            for obs in obstacles:
-                if self.rect.colliderect(obs):
-                    self.rect.x -= int(move_x)
-                    break
+            if self.check_collision(obstacles):
+                self.rect.x -= int(move_x)
 
         if move_y != 0:
             self.rect.y += int(move_y)
-            for obs in obstacles:
-                if self.rect.colliderect(obs):
-                    self.rect.y -= int(move_y)
-                    break
+            if self.check_collision(obstacles):
+                self.rect.y -= int(move_y)
 
     def draw(self, screen):
         pygame.draw.rect(screen, self.color, self.rect)
