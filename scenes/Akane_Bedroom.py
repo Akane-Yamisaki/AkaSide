@@ -40,10 +40,7 @@ class BedRoom(Scene):
         if config.player_x > 0 or config.player_y > 0:
             self.player.reload_from_config()
 
-        # --- ХИТБОКС ДВЕРИ (Слева по центру стены + 1% внутрь комнаты) ---
-        # Считаем координату X левой стены (SCREEN_W * 0.14) + добавляем 1% ширины (SCREEN_W * 0.01)
-        door_x = int(self.SCREEN_W * 0.14) + int(self.SCREEN_W * 0.01)
-        # Центр левой стены по высоте (примерно 45% от верха экрана)
+        door_x = int(self.SCREEN_W * 0.15)
         door_y = int(self.SCREEN_H * 0.45)
         self.door_rect = pygame.Rect(door_x, door_y, int(self.SCREEN_W * 0.02), int(self.SCREEN_H * 0.12))
 
@@ -51,12 +48,14 @@ class BedRoom(Scene):
 
     def on_enter(self):
         self.manager.play_music('sound/Akane-House.mp3')
+        self.player.rect.center = (config.player_x, config.player_y)
 
     def reload_coordinates(self):
         self.player.reload_from_config()
 
     def interact_with_object(self):
         if self.active_interaction == "Дверь":
+            config.player_x, config.player_y = self.SCREEN_W * 0.57, self.SCREEN_H * 0.2518
             self.manager.scene = "Corridor"
             self.manager.game_state = "Corridor"
         elif self.active_interaction == "Кровать":
@@ -125,8 +124,7 @@ class BedRoom(Scene):
 
         self.notifier.draw(self.screen, pos=(self.player.rect.centerx - 60, self.player.rect.top - 30))
         self.draw_balance()
-
-        # 2. ПОВЕРХ уже нарисованной сцены накладываем плавное затемнение и свап дня
+        
         if self.Transition:
             elapsed = pygame.time.get_ticks() - self.transition_start
             
