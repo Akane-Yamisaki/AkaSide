@@ -129,7 +129,7 @@ class Corridor(Scene):
             pass
 
         elif self.active_interaction == "Комната Акане":
-            config.player_x, config.player_y = int(self.SCREEN_W * 0.17), int(self.SCREEN_H * 0.4)
+            config.player_x, config.player_y = int(self.SCREEN_W * 0.17), int(self.SCREEN_H * 0.55)
             self.manager.scene = "Akane_Bedroom"
 
         elif self.active_interaction == "Ванная":
@@ -141,6 +141,7 @@ class Corridor(Scene):
 
     def on_enter(self):
         self.manager.play_music('sound/Akane-House.mp3')
+        self.player.rect.center = (config.player_x, config.player_y)
 
     def handle_events(self, event):
         super().handle_events(event)
@@ -153,14 +154,14 @@ class Corridor(Scene):
                 self.get_player_coord()
                 self.manager.scene = "Saves"
 
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            mx, my = pygame.mouse.get_pos()
-            w, h = self.SCREEN_W, self.SCREEN_H
+        # if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        #     mx, my = pygame.mouse.get_pos()
+        #     w, h = self.SCREEN_W, self.SCREEN_H
                 
-            rx = round(mx / w, 4)
-            ry = round(my / h, 4)
+        #     rx = round(mx / w, 4)
+        #     ry = round(my / h, 4)
                 
-            print(f"Пиксели: ({mx}, {my}) | Проценты: ({rx * 100:.2f}%, {ry * 100:.2f}%) | Доли: (WIDTH * {rx}, HEIGHT * {ry})")
+        #     print(f"Пиксели: ({mx}, {my}) | Проценты: ({rx * 100:.2f}%, {ry * 100:.2f}%) | Доли: (WIDTH * {rx}, HEIGHT * {ry})")
     
     def get_player_coord(self):
         self.player.sync_to_config()
@@ -175,7 +176,8 @@ class Corridor(Scene):
         player_mask = pygame.mask.Mask(self.player.rect.size, fill=True)
         for door_name, door_mask in self.auto_door_masks.items():
             if door_mask.overlap(player_mask, self.player.rect.topleft):
-                # (WIDTH * 0.5054, HEIGHT * 0.109) - spawn
+                config.player_x, config.player_y = config.player_x + (self.SCREEN_W * 0.15), self.SCREEN_H * 0.8
+                self.manager.scene = 'Living_room'
                 return
 
         self.active_interaction = None
