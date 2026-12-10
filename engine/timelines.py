@@ -1,4 +1,5 @@
-import json, config, os
+import json, config, os, hashlib, time
+from engine.notify import send_win_toast as notify
 
 def save_data(slot, manager):
     data = {
@@ -12,26 +13,24 @@ def save_data(slot, manager):
         "Akane_location": config.akane_scene,
         "Inventory": config.inventory,
         "Costume": config.current_costume,
-        "Game_state": manager.game_state,
-        "Player_pos": (config.player_x, config.player_y)
+        "Game_state": manager.prev_game_state,
+        "Player_pos": (config.player_x, config.player_y),
+        "Can_sleep": config.can_sleep
     }
 
-    for key, value in data.items():
-        print(f"{key}: {type(value)}")
+    data["signature"] = make_signature(data)
     
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    save_dir = os.path.join(base_dir, "saves")
-    
+    app_data = os.getenv("LOCALAPPDATA") or os.path.expanduser("~")
+    save_dir = os.path.join(app_data, "AkaSide/saves")
     os.makedirs(save_dir, exist_ok=True)
     
     save_path = os.path.join(save_dir, f"save{slot}.json")
     with open(save_path, "w", encoding="utf-8") as f:
-        json.dump(data, f)
+        json.dump(data, f, indent=4, ensure_ascii=False)
 
 def delete_data(slot):
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    save_dir = os.path.join(base_dir, "saves")
-        
+    app_data = os.getenv("LOCALAPPDATA") or os.path.expanduser("~")
+    save_dir = os.path.join(app_data, "AkaSide/saves")
     os.makedirs(save_dir, exist_ok=True)
 
     save_path = os.path.join(save_dir, f"save{slot}.json")
@@ -40,3 +39,42 @@ def delete_data(slot):
         print(f"Сейв {slot} удалён")
     else:
         print(f"Сейв {slot} не найден.")
+
+def load_data(slot, manager):
+    app_data = os.getenv("LOCALAPPDATA") or os.path.expanduser("~")
+    save_dir = os.path.join(app_data, "AkaSide/saves")
+    os.makedirs(save_dir, exist_ok=True)
+        
+    save_path = os.path.join(save_dir, f"save{slot}.json")
+    try:
+        if os.path.isfile(save_path):
+            with open(save_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+    except json.JSONDecodeError:
+        return
+
+    if os.path.isfile(save_path):
+        saved_sig = data.get("signature", "")
+        if saved_sig != make_signature(data):
+            return
+    
+    if os.path.isfile(save_path):
+        with open(save_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            config.player_name = data['Player_name']
+            config.money = data['Money']
+            config.trust_level = data['Trust_level']
+            config.current_day = data['Current_day']
+            config.akane_x, config.akane_y = data['Akane_coordinates']
+            config.is_hungry = data['Is_hungry']
+            config.is_onScreen = data['Is_OnScreen']
+            config.akane_scene = data['Akane_location']
+            config.inventory = data['Inventory']
+            config.current_costume = data['Costume']
+            config.player_x, config.player_y = data['Player_pos']
+            config.can_sleep = data['Can_sleep']
+            manager.game_state = data['Game_state']
+            manager.scene = data['Game_state']
+
+    if hasattr(manager.scene, "reload_coordinates"):
+        manager.scene.reload_coordinates()
